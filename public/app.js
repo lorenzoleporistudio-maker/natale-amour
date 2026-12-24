@@ -103,6 +103,8 @@ const fountainPen = document.getElementById('fountain-pen');
 const penShadow = document.getElementById('pen-shadow');
 const flourishSvg = document.getElementById('signature-flourish');
 const flourishPath = document.getElementById('flourish-path');
+const heartPath = document.getElementById('heart-path');
+const heartFill = document.getElementById('heart-fill');
 const flourishPaw = document.getElementById('flourish-paw');
 const giftCtaBar = document.getElementById('gift-cta-bar');
 const revealGiftBtn = document.getElementById('reveal-gift-btn');
@@ -129,6 +131,7 @@ let activeFilter = 'all';
 let selectedDest = null;
 let charRecords = [];
 let flourishLen = 0;
+let heartLen = 0;
 let ambientBurst = 0;
 
 /* ==========================================================================
@@ -495,10 +498,14 @@ function buildLetterDOM() {
     }
   }
 
-  // Inizializza il percorso dello svolazzo calligrafico finale
+  // Inizializza lo svolazzo e il cuore finale disegnato a mano
   flourishLen = flourishPath.getTotalLength();
   flourishPath.style.strokeDasharray = `${flourishLen}`;
   flourishPath.style.strokeDashoffset = `${flourishLen}`;
+  heartLen = heartPath.getTotalLength();
+  heartPath.style.strokeDasharray = `${heartLen}`;
+  heartPath.style.strokeDashoffset = `${heartLen}`;
+  heartFill.style.opacity = '0';
   flourishPaw.style.opacity = '0';
 }
 
@@ -569,6 +576,8 @@ function revealAllImmediately() {
     }
   }
   flourishPath.style.strokeDashoffset = '0';
+  heartPath.style.strokeDashoffset = '0';
+  heartFill.style.opacity = '1';
   flourishPaw.style.opacity = '1';
   penWrap.classList.remove('is-visible');
   giftCtaBar.classList.add('is-visible');
@@ -686,13 +695,43 @@ function buildTimeline() {
   segments.push({
     type: 'flourish',
     start: cursor,
-    end: cursor + 1350,
+    end: cursor + 680,
     fOriginX,
     fOriginY,
     scaleX,
     scaleY
   });
-  cursor += 1350;
+  cursor += 680;
+
+  const fEndPt = flourishPath.getPointAtLength(flourishLen);
+  const fEndX = fOriginX + fEndPt.x * scaleX;
+  const fEndY = fOriginY + fEndPt.y * scaleY;
+  const hStartPt = heartPath.getPointAtLength(0);
+  const hStartX = fOriginX + hStartPt.x * scaleX;
+  const hStartY = fOriginY + hStartPt.y * scaleY;
+
+  segments.push({
+    type: 'lift',
+    start: cursor,
+    end: cursor + 300,
+    fromX: fEndX,
+    fromY: fEndY,
+    toX: hStartX,
+    toY: hStartY,
+    lineIdx: lastLine + 2
+  });
+  cursor += 300;
+
+  segments.push({
+    type: 'heart',
+    start: cursor,
+    end: cursor + 1450,
+    fOriginX,
+    fOriginY,
+    scaleX,
+    scaleY
+  });
+  cursor += 1450;
 
   return { segments, totalMs: cursor };
 }
@@ -739,6 +778,9 @@ function startHandwriting() {
         window.setTimeout(() => target.classList.remove('is-wet'), 950);
       } else if (finished.type === 'flourish') {
         flourishPath.style.strokeDashoffset = '0';
+      } else if (finished.type === 'heart') {
+        heartPath.style.strokeDashoffset = '0';
+        heartFill.style.opacity = '1';
         flourishPaw.style.opacity = '1';
       }
       segIdx++;
@@ -749,6 +791,8 @@ function startHandwriting() {
       skipWritingBtn.classList.add('hidden');
       audio.setScratch(0, 0);
       flourishPath.style.strokeDashoffset = '0';
+      heartPath.style.strokeDashoffset = '0';
+      heartFill.style.opacity = '1';
       flourishPaw.style.opacity = '1';
 
       // Sollevamento e dissolvenza finale della stilografica
@@ -817,9 +861,22 @@ function startHandwriting() {
       const pt = flourishPath.getPointAtLength(dist);
       nx = seg.fOriginX + pt.x * seg.scaleX;
       ny = seg.fOriginY + pt.y * seg.scaleY;
-      angle = Math.sin(t * Math.PI * 5) * 3.0;
-      scratch = 0.6;
-      if (ease > 0.9) flourishPaw.style.opacity = '1';
+      angle = Math.sin(t * Math.PI * 3) * 2.2;
+      scratch = 0.58;
+    } else if (seg.type === 'heart') {
+      const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      const dist = ease * heartLen;
+      heartPath.style.strokeDashoffset = `${Math.max(0, heartLen - dist).toFixed(2)}`;
+      const pt = heartPath.getPointAtLength(dist);
+      nx = seg.fOriginX + pt.x * seg.scaleX;
+      ny = seg.fOriginY + pt.y * seg.scaleY;
+      angle = Math.sin(t * Math.PI * 2) * 3.5;
+      scratch = 0.7;
+      keepPenInView(ny);
+      if (ease > 0.92) {
+        heartFill.style.opacity = '1';
+        flourishPaw.style.opacity = '1';
+      }
     }
 
     const speedNorm = Math.min(1, Math.hypot(nx - prevX, ny - prevY) / 9);
@@ -1020,8 +1077,8 @@ window.addEventListener(
   { passive: true }
 );
 
-// Init (con chiusura automatica dopo 5 giorni)
-const EXPIRES_AT_MS = new Date('2026-12-30T00:00:00+01:00').getTime();
+// Init (con chiusura automatica dopo 5 giorni dalla consegna del 25 dicembre)
+const EXPIRES_AT_MS = new Date('2026-12-31T00:00:00+01:00').getTime();
 if (Date.now() > EXPIRES_AT_MS && params.get('preview') !== '1') {
   const shell = document.getElementById('app-shell');
   if (shell) {

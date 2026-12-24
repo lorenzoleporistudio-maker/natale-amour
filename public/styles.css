@@ -634,10 +634,11 @@ body {
 
 .crest-caption {
   font-family: var(--font-sans);
-  font-size: 0.66rem;
+  font-size: 0.62rem;
   font-weight: 500;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.15em;
   text-transform: uppercase;
+  text-align: center;
   color: rgba(122, 92, 48, 0.78);
   margin-top: 6px;
 }
@@ -705,8 +706,8 @@ body {
 }
 
 .flourish-wrap {
-  margin-top: -10px;
-  width: clamp(185px, 56vw, 250px);
+  margin-top: -6px;
+  width: clamp(215px, 68vw, 275px);
 }
 
 #signature-flourish {
@@ -714,6 +715,10 @@ body {
   height: auto;
   display: block;
   overflow: visible;
+}
+
+#heart-fill {
+  transition: opacity 0.75s ease;
 }
 
 #flourish-paw {
