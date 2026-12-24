@@ -28,6 +28,7 @@ const indexPath = path.join(distDir, 'index.html');
 const template = await fs.readFile(indexPath, 'utf8');
 const html = template.replaceAll('__ORIGIN__', origin);
 await fs.writeFile(indexPath, html, 'utf8');
+await fs.writeFile(path.join(distDir, '.nojekyll'), '', 'utf8');
 
 console.log(
   `Static build ready in ./dist (Open Graph origin: ${origin || 'relative'})`

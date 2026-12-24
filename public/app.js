@@ -1020,9 +1020,18 @@ window.addEventListener(
   { passive: true }
 );
 
-// Init
-initAmbientCanvas();
-buildLetterDOM();
-setupOptionalVoucherCode();
-renderDestinations();
-updateWhatsAppReplyLink();
+// Init (con chiusura automatica dopo 5 giorni)
+const EXPIRES_AT_MS = new Date('2026-12-30T00:00:00+01:00').getTime();
+if (Date.now() > EXPIRES_AT_MS && params.get('preview') !== '1') {
+  const shell = document.getElementById('app-shell');
+  if (shell) {
+    shell.innerHTML =
+      '<div style="text-align:center;padding:32px;font-family:var(--font-serif);color:var(--gold-light);"><p style="font-size:1.5rem;font-style:italic;">Questa lettera di Natale si è chiusa ✨</p></div>';
+  }
+} else {
+  initAmbientCanvas();
+  buildLetterDOM();
+  setupOptionalVoucherCode();
+  renderDestinations();
+  updateWhatsAppReplyLink();
+}
