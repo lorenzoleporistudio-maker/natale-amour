@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.vercel/
+.vercel-deploy-info.json
+.env*
+.DS_Store
