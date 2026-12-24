@@ -116,14 +116,16 @@ async function deployDist(project, teamId, publicUrl) {
 }
 
 async function main() {
-  // 1. Rileva teamId
+  // 1. Rileva teamId (tollerante anche ai token scoped su un singolo team)
   let teamId = process.env.VERCEL_TEAM_ID || null;
   if (!teamId) {
     const userRes = await vercelFetch('/v2/user');
-    if (!userRes.ok) {
-      throw new Error(`Verifica utente Vercel fallita (${userRes.status}): ${userRes.text}`);
+    if (userRes.json?.error?.invalidToken === true) {
+      throw new Error(`Token Vercel non valido o scaduto (${userRes.status}): ${userRes.text}`);
     }
-    teamId = userRes.json?.user?.defaultTeamId || null;
+    if (userRes.ok) {
+      teamId = userRes.json?.user?.defaultTeamId || null;
+    }
     if (!teamId) {
       const teamsRes = await vercelFetch('/v2/teams');
       if (teamsRes.ok && Array.isArray(teamsRes.json?.teams) && teamsRes.json.teams.length > 0) {
